@@ -1,6 +1,5 @@
-import { useSignIn } from "@clerk/expo";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useRouter, type Href } from "expo-router";
+import { Link } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { Text, View } from "react-native";
 
@@ -10,18 +9,18 @@ import {
   FieldError,
   LinkText,
   PrimaryButton,
-} from "@/components/auth-form";
+} from "@/features/auth/components/auth-form";
 import {
   codeSchema,
   signInSchema,
   type CodeFormSchema,
   type SignInFormSchema,
-} from "@/lib/schemas/auth";
+} from "@/features/auth/schema";
+import { useSignInFlow } from "@/features/auth/use-sign-in-flow";
 
 export default function SignInScreen() {
-  const { signIn, errors, fetchStatus } = useSignIn();
-  const router = useRouter();
-  const busy = fetchStatus === "fetching";
+  const { needsCode, busy, fieldErrors, submit, verify, resendCode, reset } =
+    useSignInFlow();
 
   const signInForm = useForm<SignInFormSchema>({
     resolver: zodResolver(signInSchema),
@@ -35,33 +34,7 @@ export default function SignInScreen() {
     mode: "onTouched",
   });
 
-  const finalize = () =>
-    signIn.finalize({
-      navigate: ({ session, decorateUrl }) => {
-        if (session?.currentTask) return;
-        router.replace(decorateUrl("/") as Href);
-      },
-    });
-
-  const onSubmit = async ({ email, password }: SignInFormSchema) => {
-    const { error } = await signIn.password({ emailAddress: email, password });
-    if (error) return;
-
-    if (signIn.status === "complete") {
-      await finalize();
-    } else if (signIn.status === "needs_client_trust") {
-      // New device: Clerk requires an email code before the session is created.
-      await signIn.mfa.sendEmailCode();
-    }
-  };
-
-  const onVerify = async ({ code }: CodeFormSchema) => {
-    const { error } = await signIn.mfa.verifyEmailCode({ code });
-    if (error) return;
-    if (signIn.status === "complete") await finalize();
-  };
-
-  if (signIn.status === "needs_client_trust") {
+  if (needsCode) {
     return (
       <AuthScreen title="Verify your account">
         <Controller
@@ -80,17 +53,17 @@ export default function SignInScreen() {
             />
           )}
         />
-        <FieldError message={errors.fields.code?.message} />
+        <FieldError message={fieldErrors.code?.message} />
         <PrimaryButton
           title="Verify"
-          onPress={codeForm.handleSubmit(onVerify)}
+          onPress={codeForm.handleSubmit(verify)}
           loading={busy}
         />
         <LinkText
           title="I need a new code"
-          onPress={() => signIn.mfa.sendEmailCode()}
+          onPress={resendCode}
         />
-        <LinkText title="Start over" onPress={() => signIn.reset()} />
+        <LinkText title="Start over" onPress={reset} />
       </AuthScreen>
     );
   }
@@ -113,7 +86,7 @@ export default function SignInScreen() {
           />
         )}
       />
-      <FieldError message={errors.fields.identifier?.message} />
+      <FieldError message={fieldErrors.identifier?.message} />
 
       <Controller
         control={signInForm.control}
@@ -130,11 +103,11 @@ export default function SignInScreen() {
           />
         )}
       />
-      <FieldError message={errors.fields.password?.message} />
+      <FieldError message={fieldErrors.password?.message} />
 
       <PrimaryButton
         title="Sign In"
-        onPress={signInForm.handleSubmit(onSubmit)}
+        onPress={signInForm.handleSubmit(submit)}
         loading={busy}
       />
 

@@ -3,8 +3,8 @@ import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 
-import { useUserSync } from "@/hooks/useUserSync";
-import { useUserStore } from "@/stores/userStore";
+import { useUserSync } from "@/features/user/use-user-sync";
+import { useUserStore } from "@/features/user/store";
 
 export default function RootGroupLayout() {
   const { signOut } = useAuth();

@@ -1,6 +1,5 @@
-import { useAuth, useSignUp } from "@clerk/expo";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useRouter, type Href } from "expo-router";
+import { Link } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { Text, View } from "react-native";
 
@@ -10,19 +9,26 @@ import {
   FieldError,
   LinkText,
   PrimaryButton,
-} from "@/components/auth-form";
+} from "@/features/auth/components/auth-form";
 import {
   codeSchema,
   signUpSchema,
   type CodeFormSchema,
   type SignUpFormSchema,
-} from "@/lib/schemas/auth";
+} from "@/features/auth/schema";
+import { useSignUpFlow } from "@/features/auth/use-sign-up-flow";
 
 export default function SignUpScreen() {
-  const { signUp, errors, fetchStatus } = useSignUp();
-  const { isSignedIn } = useAuth();
-  const router = useRouter();
-  const busy = fetchStatus === "fetching";
+  const {
+    isDone,
+    needsCode,
+    busy,
+    fieldErrors,
+    submit,
+    verify,
+    resendCode,
+    reset,
+  } = useSignUpFlow();
 
   const signUpForm = useForm<SignUpFormSchema>({
     resolver: zodResolver(signUpSchema),
@@ -37,41 +43,7 @@ export default function SignUpScreen() {
     mode: "onTouched",
   });
 
-  const onSubmit = async ({
-    firstName,
-    lastName,
-    email,
-    password,
-  }: SignUpFormSchema) => {
-    const { error } = await signUp.password({
-      emailAddress: email,
-      password,
-      firstName,
-      lastName,
-    });
-    if (error) return;
-    await signUp.verifications.sendEmailCode();
-  };
-
-  const onVerify = async ({ code }: CodeFormSchema) => {
-    const { error } = await signUp.verifications.verifyEmailCode({ code });
-    if (error) return;
-    if (signUp.status === "complete") {
-      await signUp.finalize({
-        navigate: ({ session, decorateUrl }) => {
-          if (session?.currentTask) return;
-          router.replace(decorateUrl("/") as Href);
-        },
-      });
-    }
-  };
-
-  if (signUp.status === "complete" || isSignedIn) return null;
-
-  const needsCode =
-    signUp.status === "missing_requirements" &&
-    signUp.unverifiedFields.includes("email_address") &&
-    signUp.missingFields.length === 0;
+  if (isDone) return null;
 
   if (needsCode) {
     return (
@@ -95,17 +67,17 @@ export default function SignUpScreen() {
             />
           )}
         />
-        <FieldError message={errors.fields.code?.message} />
+        <FieldError message={fieldErrors.code?.message} />
         <PrimaryButton
           title="Verify"
-          onPress={codeForm.handleSubmit(onVerify)}
+          onPress={codeForm.handleSubmit(verify)}
           loading={busy}
         />
         <LinkText
           title="I need a new code"
-          onPress={() => signUp.verifications.sendEmailCode()}
+          onPress={resendCode}
         />
-        <LinkText title="Start over" onPress={() => signUp.reset()} />
+        <LinkText title="Start over" onPress={reset} />
       </AuthScreen>
     );
   }
@@ -167,7 +139,7 @@ export default function SignUpScreen() {
           />
         )}
       />
-      <FieldError message={errors.fields.emailAddress?.message} />
+      <FieldError message={fieldErrors.emailAddress?.message} />
 
       <Controller
         control={signUpForm.control}
@@ -184,11 +156,11 @@ export default function SignUpScreen() {
           />
         )}
       />
-      <FieldError message={errors.fields.password?.message} />
+      <FieldError message={fieldErrors.password?.message} />
 
       <PrimaryButton
         title="Sign Up"
-        onPress={signUpForm.handleSubmit(onSubmit)}
+        onPress={signUpForm.handleSubmit(submit)}
         loading={busy}
       />
 

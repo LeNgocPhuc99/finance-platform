@@ -1,7 +1,7 @@
 import { completeOnboarding } from "@/features/onboarding/api";
 import type { CompleteOnboardingInput } from "@/features/onboarding/types";
 import { useSupabase } from "@/providers/supabase-provider";
-import { useUserStore } from "@/stores/userStore";
+import { useUserStore } from "@/features/user/store";
 
 /** Returns an action that completes onboarding and updates the user store. */
 export function useCompleteOnboarding() {

@@ -71,6 +71,8 @@ Follow `src/features/onboarding/` for new features:
 - `use-<action>.ts` — hooks that connect the API to `useSupabase()` and stores.
 - `schema.ts` — Zod form schemas; `types.ts` — shared types; `components/` — feature-only UI.
 - Screens in `app/` handle form state and rendering; they do not call Supabase directly.
+- Auth flows (Clerk) live in `src/features/auth/use-*-flow.ts`; auth screens do not call `useSignIn`/`useSignUp` directly.
+- Feature state (Zustand) goes in `store.ts`.
 - Add only the files a feature needs; no extra repository/service layers.
 
 ## Native code: Continuous Native Generation
