@@ -26,13 +26,13 @@ export default function SignInScreen() {
   const signInForm = useForm<SignInFormSchema>({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: "", password: "" },
-    mode: "onBlur",
+    mode: "onTouched",
   });
 
   const codeForm = useForm<CodeFormSchema>({
     resolver: zodResolver(codeSchema),
     defaultValues: { code: "" },
-    mode: "onBlur",
+    mode: "onTouched",
   });
 
   const finalize = () =>

@@ -27,14 +27,14 @@ export default function SignUpScreen() {
   const signUpForm = useForm<SignUpFormSchema>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { firstName: "", lastName: "", email: "", password: "" },
-    mode: "onBlur",
+    mode: "onTouched",
   });
   const formErrors = signUpForm.formState.errors;
 
   const codeForm = useForm<CodeFormSchema>({
     resolver: zodResolver(codeSchema),
     defaultValues: { code: "" },
-    mode: "onBlur",
+    mode: "onTouched",
   });
 
   const onSubmit = async ({

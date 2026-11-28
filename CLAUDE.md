@@ -63,6 +63,16 @@ eas.json
 - Do **not** put non-route files inside `app/` — every file there becomes a route.
 - Use the `@/` path alias (configured in `tsconfig.json`) instead of deep relative imports.
 
+### Feature modules (`src/features/<name>/`)
+
+Follow `src/features/onboarding/` for new features:
+
+- `api.ts` — Supabase calls only. Take the client as the first argument, throw on error, no React or store imports.
+- `use-<action>.ts` — hooks that connect the API to `useSupabase()` and stores.
+- `schema.ts` — Zod form schemas; `types.ts` — shared types; `components/` — feature-only UI.
+- Screens in `app/` handle form state and rendering; they do not call Supabase directly.
+- Add only the files a feature needs; no extra repository/service layers.
+
 ## Native code: Continuous Native Generation
 
 - `android/` and `ios/` are **generated** by `npx expo prebuild` and are git-ignored.
