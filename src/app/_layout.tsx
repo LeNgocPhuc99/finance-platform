@@ -9,6 +9,10 @@ import { useColorScheme } from "react-native";
 
 import { SupabaseProvider } from "@/providers/supabase-provider";
 
+import { QueryClientProvider } from "@tanstack/react-query";
+
+import { queryClient } from "@/lib/query/client";
+
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
 
 if (!publishableKey) {
@@ -43,14 +47,16 @@ function RootNavigator() {
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
-    <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-      <SupabaseProvider>
-        <ThemeProvider
-          value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-        >
-          <RootNavigator />
-        </ThemeProvider>
-      </SupabaseProvider>
-    </ClerkProvider>
+    <QueryClientProvider client={queryClient}>
+      <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+        <SupabaseProvider>
+          <ThemeProvider
+            value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+          >
+            <RootNavigator />
+          </ThemeProvider>
+        </SupabaseProvider>
+      </ClerkProvider>
+    </QueryClientProvider>
   );
 }

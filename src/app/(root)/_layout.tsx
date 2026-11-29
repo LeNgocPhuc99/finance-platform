@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 
 import { useUserSync } from "@/features/user/use-user-sync";
+import { useAppFocusRefetch, useClearCacheOnSignOut } from "@/lib/query/native";
 import { useUserStore } from "@/features/user/store";
 
 export default function RootGroupLayout() {
@@ -14,6 +15,8 @@ export default function RootGroupLayout() {
   const retrySync = useUserStore((state) => state.retrySync);
 
   useUserSync();
+  useAppFocusRefetch();
+  useClearCacheOnSignOut();
 
   useEffect(() => {
     const t = setTimeout(() => setMinLoadDone(true), 1500);
