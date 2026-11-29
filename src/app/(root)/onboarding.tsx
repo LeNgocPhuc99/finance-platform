@@ -1,5 +1,5 @@
+import Feather from "@expo/vector-icons/Feather";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -136,15 +136,7 @@ export default function OnboardingScreen() {
                   {selectedCurrency.symbol} {selectedCurrency.code} —{" "}
                   {selectedCurrency.name}
                 </Text>
-                <SymbolView
-                  name={{
-                    ios: "chevron.down",
-                    android: "keyboard_arrow_down",
-                    web: "keyboard_arrow_down",
-                  }}
-                  size={18}
-                  tintColor="#8A8D96"
-                />
+                <Feather name="chevron-down" size={18} color="#8A8D96" />
               </TouchableOpacity>
 
               {saveError ? (

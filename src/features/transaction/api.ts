@@ -36,3 +36,30 @@ export async function getTransactions(
   if (error) throw error;
   return data as Transaction[];
 }
+
+// PostgREST returns at most 1000 rows per request.
+const BATCH_SIZE = 1000;
+
+/** Every transaction with `from <= date < to`, newest first (for totals). */
+export async function getTransactionsBetween(
+  supabase: SupabaseClient,
+  userId: string,
+  from: string,
+  to: string,
+) {
+  const rows: Transaction[] = [];
+  for (let start = 0; ; start += BATCH_SIZE) {
+    const { data, error } = await supabase
+      .from("transactions")
+      .select(TRANSACTION_COLUMNS)
+      .eq("user_id", userId)
+      .gte("date", from)
+      .lt("date", to)
+      .order("date", { ascending: false })
+      .order("id", { ascending: false })
+      .range(start, start + BATCH_SIZE - 1);
+    if (error) throw error;
+    rows.push(...(data as Transaction[]));
+    if (data.length < BATCH_SIZE) return rows;
+  }
+}

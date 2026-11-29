@@ -91,7 +91,7 @@ export const CATEGORIES = {
     type: "EXPENSE",
   },
 
-  // ── INCOME (6) ────────────────────────────────────────────
+  // ── INCOME (6 + opening balance) ────────────────────────────────────────────
   salary: {
     label: "Salary",
     icon: "💼",
@@ -122,6 +122,14 @@ export const CATEGORIES = {
     color: "#3498DB",
     type: "INCOME",
   },
+  // Money the user already had. Recorded by onboarding, never picked by hand
+  // and not counted as income.
+  opening_balance: {
+    label: "Opening Balance",
+    icon: "🏁",
+    color: "#636E72",
+    type: "INCOME",
+  },
   other_income: {
     label: "Other Income",
     icon: "💰",
@@ -139,11 +147,13 @@ export const EXPENSE_CATEGORIES = Object.entries(CATEGORIES)
   .map(([k, v]) => ({ key: k as CategoryKey, ...v }));
 
 export const INCOME_CATEGORIES = Object.entries(CATEGORIES)
-  .filter(([, v]) => v.type === "INCOME")
+  .filter(([k, v]) => v.type === "INCOME" && k !== "opening_balance")
   .map(([k, v]) => ({ key: k as CategoryKey, ...v }));
 
 // single lookup by key - use this everywhere instead of CATEGORIES[key]
-export const getCategoryConfig = (key: CategoryKey) => CATEGORIES[key];
+// Falls back to "other": the database column accepts any text.
+export const getCategoryConfig = (key: CategoryKey) =>
+  CATEGORIES[key] ?? CATEGORIES.other;
 
 // used in Gemini prompts - gives the model the full list of valid keys
 export const CATEGORY_KEYS_EXPENSE = EXPENSE_CATEGORIES.map((c) => c.key);

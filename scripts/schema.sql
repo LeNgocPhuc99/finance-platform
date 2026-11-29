@@ -118,7 +118,7 @@ create index transactions_user_date on transactions (user_id, date desc);
 -- ── Onboarding ───────────────────────────────────────────────────────────
 
 -- Finishes onboarding in ONE transaction: sets the currency, records the
--- starting balance and updates the default account. Safe to call again: once
+-- starting balance (the balance trigger updates the account). Safe to call again: once
 -- the currency is set, nothing is written. Returns the stored currency.
 -- SECURITY INVOKER (default), so RLS still applies to the caller.
 create or replace function public.complete_onboarding(
@@ -166,10 +166,8 @@ begin
     insert into public.transactions
       (user_id, account_id, type, amount, category, description)
     values
-      (v_user, v_account, 'INCOME', p_starting_balance, 'other_income', 'Starting balance');
-
-    update public.accounts set balance = balance + p_starting_balance
-    where id = v_account;
+      (v_user, v_account, 'INCOME', p_starting_balance, 'opening_balance', 'Starting balance');
+    -- accounts.balance is updated by the transactions_apply_balance trigger.
   end if;
 
   return p_currency;
@@ -178,3 +176,48 @@ $$;
 
 revoke execute on function public.complete_onboarding(text, numeric) from public, anon;
 grant execute on function public.complete_onboarding(text, numeric) to authenticated;
+
+-- ── Balance trigger ──────────────────────────────────────────────────────
+
+
+-- Keeps accounts.balance equal to the sum of the account's COMPLETED
+-- transactions. App code must never add or subtract the balance itself.
+-- SECURITY INVOKER (default), so RLS still applies to the caller.
+create or replace function public.apply_transaction_to_balance()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  -- Undo the old row, then apply the new one: covers edits of amount, type,
+  -- status and account.
+  if tg_op in ('UPDATE', 'DELETE') then
+    if old.status = 'COMPLETED' then
+      update public.accounts
+      set balance = balance - case old.type when 'INCOME' then old.amount else -old.amount end
+      where id = old.account_id;
+    end if;
+  end if;
+
+  if tg_op in ('INSERT', 'UPDATE') then
+    if new.status = 'COMPLETED' then
+      update public.accounts
+      set balance = balance + case new.type when 'INCOME' then new.amount else -new.amount end
+      where id = new.account_id;
+    end if;
+  end if;
+
+  return null;
+end;
+$$;
+
+drop trigger if exists transactions_apply_balance on public.transactions;
+create trigger transactions_apply_balance
+after insert or delete or update of amount, type, status, account_id
+on public.transactions
+for each row execute function public.apply_transaction_to_balance();
+
+-- The sign comes from `type`, so only these two values are valid.
+alter table public.transactions drop constraint if exists transactions_type_check;
+alter table public.transactions
+  add constraint transactions_type_check check (type in ('INCOME', 'EXPENSE'));

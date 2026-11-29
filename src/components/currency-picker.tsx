@@ -1,6 +1,6 @@
+import Feather from "@expo/vector-icons/Feather";
 import cc from "currency-codes";
 import getSymbol from "currency-symbol-map";
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import {
   Modal,
@@ -156,11 +156,7 @@ export function CurrencyPicker({
                   {item.name}
                 </Text>
                 {item.code === selectedCode && (
-                  <SymbolView
-                    name={{ ios: "checkmark", android: "check", web: "check" }}
-                    size={18}
-                    tintColor="#1A85FF"
-                  />
+                  <Feather name="check" size={18} color="#1A85FF" />
                 )}
               </TouchableOpacity>
             )}

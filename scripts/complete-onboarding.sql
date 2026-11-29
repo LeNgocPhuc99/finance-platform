@@ -1,5 +1,5 @@
 -- Finishes onboarding in ONE transaction: sets the currency, records the
--- starting balance and updates the default account. Safe to call again: once
+-- starting balance (the balance trigger updates the account). Safe to call again: once
 -- the currency is set, nothing is written. Returns the stored currency.
 -- SECURITY INVOKER (default), so RLS still applies to the caller.
 create or replace function public.complete_onboarding(
@@ -47,10 +47,8 @@ begin
     insert into public.transactions
       (user_id, account_id, type, amount, category, description)
     values
-      (v_user, v_account, 'INCOME', p_starting_balance, 'other_income', 'Starting balance');
-
-    update public.accounts set balance = balance + p_starting_balance
-    where id = v_account;
+      (v_user, v_account, 'INCOME', p_starting_balance, 'opening_balance', 'Starting balance');
+    -- accounts.balance is updated by the transactions_apply_balance trigger.
   end if;
 
   return p_currency;
