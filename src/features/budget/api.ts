@@ -17,6 +17,7 @@ export async function getBudget(supabase: SupabaseClient, userId: string) {
   return data as Budget | null;
 }
 
+/** Creates the budget or changes its amount. Returns the stored row. */
 export async function upsertBudget(
   supabase: SupabaseClient,
   userId: string,
@@ -24,7 +25,17 @@ export async function upsertBudget(
 ) {
   const { data, error } = await supabase
     .from("budgets")
-    .upsert({ user_id: userId, amount }, { onConflict: "user_id" })
+    .upsert(
+      {
+        user_id: userId,
+        amount,
+        // `updated_at` only has a default for new rows, so set it on edits too.
+        updated_at: new Date().toISOString(),
+        // A new amount makes the last alert threshold meaningless.
+        last_alert_threshold: null,
+      },
+      { onConflict: "user_id" },
+    )
     .select(BUDGET_COLUMNS)
     .single();
 

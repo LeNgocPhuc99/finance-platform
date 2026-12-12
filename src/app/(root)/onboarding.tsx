@@ -21,10 +21,10 @@ import {
 } from "@/components/currency-picker";
 import {
   onboardingSchema,
-  parseAmount,
   type OnboardingFormValues,
 } from "@/features/onboarding/schema";
 import { useCompleteOnboarding } from "@/features/onboarding/use-complete-onboarding";
+import { parseAmount } from "@/lib/amount";
 
 const DEFAULT_CURRENCY =
   ALL_CURRENCIES.find((c) => c.code === "USD") ?? ALL_CURRENCIES[0];

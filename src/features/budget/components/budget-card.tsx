@@ -1,27 +1,39 @@
-import { Text, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import { Text, TouchableOpacity, View } from "react-native";
 
 import type { Budget } from "@/features/budget/types";
 import { formatPrice } from "@/lib/format";
 
-/** Read-only for now: editing arrives with the budget mutation. */
+/** Tap to edit the budget. */
 export function BudgetCard({
   budget,
   spent,
   currency,
+  onPress,
 }: {
   budget: Budget | null;
   spent: number;
   currency: string;
+  onPress: () => void;
 }) {
   const ratio = budget && budget.amount > 0 ? spent / budget.amount : 0;
   const barColor =
     ratio >= 1 ? "bg-brand-coral" : ratio >= 0.8 ? "bg-[#F7DC6F]" : "bg-brand-success";
 
   return (
-    <View className="mb-[18px] rounded-[18px] border border-[#E8E6DF] bg-white p-4 dark:border-brand-surface-border dark:bg-brand-surface">
-      <Text className="mb-2.5 text-sm font-medium text-[#1A1D26] dark:text-brand-text-primary">
-        Monthly budget
-      </Text>
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={budget ? "Edit monthly budget" : "Set monthly budget"}
+      activeOpacity={0.85}
+      onPress={onPress}
+      className="mb-[18px] rounded-[18px] border border-[#E8E6DF] bg-white p-4 dark:border-brand-surface-border dark:bg-brand-surface"
+    >
+      <View className="mb-2.5 flex-row items-center justify-between">
+        <Text className="text-sm font-medium text-[#1A1D26] dark:text-brand-text-primary">
+          Monthly budget
+        </Text>
+        <Feather name="edit-2" size={13} color="#8A8D96" />
+      </View>
       {budget ? (
         <>
           <Text className="mb-2 text-xs text-brand-text-secondary">
@@ -37,9 +49,9 @@ export function BudgetCard({
         </>
       ) : (
         <Text className="text-xs text-brand-text-secondary">
-          No monthly budget set yet
+          Tap to set a monthly spending budget
         </Text>
       )}
-    </View>
+    </TouchableOpacity>
   );
 }

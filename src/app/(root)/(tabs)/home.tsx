@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAccountQuery } from "@/features/account/use-account-query";
 import { BudgetCard } from "@/features/budget/components/budget-card";
+import { BudgetModal } from "@/features/budget/components/budget-modal";
 import { useBudgetQuery } from "@/features/budget/use-budget-query";
 import { HomeHeader } from "@/features/home/components/home-header";
 import { ExpenseBreakdownCard } from "@/features/transaction/components/expense-breakdown-card";
@@ -21,6 +22,7 @@ import { summarizeTransactions } from "@/features/transaction/summary";
 import { useMonthTransactionsQuery } from "@/features/transaction/use-month-transactions-query";
 import { useTransactionsQuery } from "@/features/transaction/use-transaction-query";
 import { useUserStore } from "@/features/user/store";
+
 
 const RECENT_LIMIT = 5;
 
@@ -35,6 +37,7 @@ export default function HomeScreen() {
 
   // Local flag: the spinner shows only for pull-to-refresh, not for
   // background refetches.
+  const [budgetModalOpen, setBudgetModalOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const refetchAll = async () => {
     setRefreshing(true);
@@ -113,6 +116,7 @@ export default function HomeScreen() {
                 budget={budget.data}
                 spent={summary.expense}
                 currency={currency}
+                onPress={() => setBudgetModalOpen(true)}
               />
             )}
 
@@ -161,6 +165,12 @@ export default function HomeScreen() {
           </View>
         </ScrollView>
       </SafeAreaView>
+
+      <BudgetModal
+        visible={budgetModalOpen}
+        budget={budget.data ?? null}
+        onClose={() => setBudgetModalOpen(false)}
+      />
     </View>
   );
 }
