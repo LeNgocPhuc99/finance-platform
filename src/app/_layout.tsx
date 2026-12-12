@@ -7,6 +7,8 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 
+import { ConfirmProvider } from "@/providers/confirm-provider";
+import { ToastProvider } from "@/providers/toast-provider";
 import { SupabaseProvider } from "@/providers/supabase-provider";
 
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -56,7 +58,11 @@ export default function RootLayout() {
             <ThemeProvider
               value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
             >
-              <RootNavigator />
+              <ToastProvider>
+                <ConfirmProvider>
+                  <RootNavigator />
+                </ConfirmProvider>
+              </ToastProvider>
             </ThemeProvider>
           </SupabaseProvider>
         </ClerkProvider>

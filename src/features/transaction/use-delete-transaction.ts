@@ -1,28 +1,28 @@
-import { Alert } from "react-native";
+import { useUser } from "@clerk/expo";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import type { Transaction } from "@/features/transaction/types";
+import { deleteTransaction } from "@/features/transaction/api";
+import { queryKeys } from "@/lib/query/keys";
+import { useSupabase } from "@/providers/supabase-provider";
 
-/**
- * Placeholder: asks for confirmation, but does not delete anything yet.
- * TODO: add `deleteTransaction` to `api.ts`, call it from a `useMutation`
- * here, then invalidate `queryKeys.transactions`, `queryKeys.monthTransactions`
- * and `queryKeys.accounts` (the DB trigger updates the account balance).
- */
+/** Deletes a transaction; `mutate(transactionId)` takes the id. */
 export function useDeleteTransaction() {
-  return (transaction: Transaction) => {
-    Alert.alert(
-      "Delete transaction?",
-      transaction.description || "This transaction will be removed.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: () => {
-            // TODO: run the delete mutation.
-          },
-        },
-      ],
-    );
-  };
+  const { user } = useUser();
+  const supabase = useSupabase();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (transactionId: string) => {
+      if (!user) throw new Error("Not signed in");
+      return deleteTransaction(supabase, user.id, transactionId);
+    },
+    onSuccess: () => {
+      // Lists and month totals (chart, budget progress) share this prefix.
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.allTransactions(user?.id),
+      });
+      // The DB trigger gave the amount back to the account.
+      queryClient.invalidateQueries({ queryKey: queryKeys.accounts(user?.id) });
+    },
+  });
 }

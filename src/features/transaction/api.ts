@@ -63,3 +63,24 @@ export async function getTransactionsBetween(
     if (data.length < BATCH_SIZE) return rows;
   }
 }
+
+/**
+ * Deletes one transaction. The `transactions_apply_balance` trigger gives the
+ * amount back to the account, so the balance must not be touched here.
+ */
+export async function deleteTransaction(
+  supabase: SupabaseClient,
+  userId: string,
+  transactionId: string,
+) {
+  const { data, error } = await supabase
+    .from("transactions")
+    .delete()
+    .eq("id", transactionId)
+    .eq("user_id", userId)
+    .select("id");
+
+  if (error) throw error;
+  // RLS or a stale id deletes nothing without an error; report it.
+  if (data.length === 0) throw new Error("Transaction not found");
+}

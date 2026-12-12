@@ -19,7 +19,7 @@ import { HomeHeader } from "@/features/home/components/home-header";
 import { ExpenseBreakdownCard } from "@/features/transaction/components/expense-breakdown-card";
 import { TransactionRow } from "@/features/transaction/components/transaction-row";
 import { summarizeTransactions } from "@/features/transaction/summary";
-import { useDeleteTransaction } from "@/features/transaction/use-delete-transaction";
+import { useConfirmDeleteTransaction } from "@/features/transaction/use-confirm-delete-transaction";
 import { useMonthTransactionsQuery } from "@/features/transaction/use-month-transactions-query";
 import { useTransactionsQuery } from "@/features/transaction/use-transaction-query";
 import { useUserStore } from "@/features/user/store";
@@ -36,10 +36,11 @@ export default function HomeScreen() {
   const month = useMonthTransactionsQuery();
   const budget = useBudgetQuery();
 
+  const confirmDelete = useConfirmDeleteTransaction();
+
   // Local flag: the spinner shows only for pull-to-refresh, not for
   // background refetches.
   const [budgetModalOpen, setBudgetModalOpen] = useState(false);
-  const confirmDelete = useDeleteTransaction();
   const [refreshing, setRefreshing] = useState(false);
   const refetchAll = async () => {
     setRefreshing(true);
