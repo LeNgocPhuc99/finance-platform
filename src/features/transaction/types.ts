@@ -24,4 +24,6 @@ export type Transaction = {
 export type TransactionFilters = {
   type?: TransactionType | null;
   accountId?: string | null;
+  /** Matches the description or the category name. */
+  search?: string;
 };

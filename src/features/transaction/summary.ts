@@ -1,3 +1,5 @@
+import { eachDayOfInterval, format } from "date-fns";
+
 import { getCategoryConfig, type CategoryKey } from "@/constants/categories";
 import type { Transaction } from "@/features/transaction/types";
 
@@ -33,4 +35,30 @@ export function summarizeTransactions(transactions: Transaction[]) {
     });
 
   return { income, expense, breakdown };
+}
+
+export type DailyTotal = { day: Date; income: number; expense: number };
+
+/** Income and expense for each day from `start` to `end` (inclusive). */
+export function dailyTotals(
+  transactions: Transaction[],
+  start: Date,
+  end: Date,
+) {
+  const days: DailyTotal[] = eachDayOfInterval({ start, end }).map((day) => ({
+    day,
+    income: 0,
+    expense: 0,
+  }));
+  const byKey = new Map(days.map((d) => [format(d.day, "yyyy-MM-dd"), d]));
+
+  for (const tx of transactions) {
+    if (tx.category === "opening_balance") continue;
+    const total = byKey.get(format(new Date(tx.date), "yyyy-MM-dd"));
+    if (!total) continue;
+    if (tx.type === "INCOME") total.income += tx.amount;
+    else total.expense += tx.amount;
+  }
+
+  return days;
 }

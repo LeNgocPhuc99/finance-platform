@@ -1,3 +1,4 @@
+import { buildSearchFilter } from "@/features/transaction/search";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type {
@@ -25,6 +26,9 @@ export async function getTransactions(
 
   if (filters.type) query = query.eq("type", filters.type);
   if (filters.accountId) query = query.eq("account_id", filters.accountId);
+
+  const search = filters.search?.trim();
+  if (search) query = query.or(buildSearchFilter(search));
 
   const from = page * TRANSACTIONS_PAGE_SIZE;
   const { data, error } = await query
