@@ -221,3 +221,8 @@ for each row execute function public.apply_transaction_to_balance();
 alter table public.transactions drop constraint if exists transactions_type_check;
 alter table public.transactions
   add constraint transactions_type_check check (type in ('INCOME', 'EXPENSE'));
+
+-- The sign comes from `type`; a negative amount would reverse the balance.
+alter table public.transactions drop constraint if exists transactions_amount_check;
+alter table public.transactions
+  add constraint transactions_amount_check check (amount > 0);

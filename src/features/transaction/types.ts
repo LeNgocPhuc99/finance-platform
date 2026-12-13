@@ -27,3 +27,26 @@ export type TransactionFilters = {
   /** Matches the description or the category name. */
   search?: string;
 };
+
+export type NewTransaction = {
+  user_id: string;
+  account_id: string;
+  type: TransactionType;
+  amount: number;
+  category: CategoryKey;
+  description?: string | null;
+  date: string;
+  input_method: InputMethod;
+  voice_transcript?: string | null;
+};
+
+/** What the AI read; `null` means the user has to fill it in. */
+export type ExtractedTransaction = {
+  type: TransactionType | null;
+  amount: number | null;
+  category: CategoryKey | null;
+  description: string | null;
+  /** yyyy-MM-dd, local. Read it with `parseISO`, not `new Date()`. */
+  date: string | null;
+  transcript: string | null;
+};

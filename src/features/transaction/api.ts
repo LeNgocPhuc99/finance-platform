@@ -2,6 +2,7 @@ import { buildSearchFilter } from "@/features/transaction/search";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type {
+  NewTransaction,
   Transaction,
   TransactionFilters,
 } from "@/features/transaction/types";
@@ -66,6 +67,24 @@ export async function getTransactionsBetween(
     rows.push(...(data as Transaction[]));
     if (data.length < BATCH_SIZE) return rows;
   }
+}
+
+/**
+ * Inserts a transaction. The `transactions_apply_balance` trigger updates the
+ * account, so the balance must not be touched here.
+ */
+export async function createTransaction(
+  supabase: SupabaseClient,
+  payload: NewTransaction,
+) {
+  const { data, error } = await supabase
+    .from("transactions")
+    .insert(payload)
+    .select(TRANSACTION_COLUMNS)
+    .single();
+
+  if (error) throw error;
+  return data as Transaction;
 }
 
 /**

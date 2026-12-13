@@ -1,0 +1,4 @@
+# The function authenticates callers itself (see its `isSignedIn`): the platform
+# check does not reliably accept third-party (Clerk) tokens.
+[functions.extract-transaction]
+verify_jwt = false
