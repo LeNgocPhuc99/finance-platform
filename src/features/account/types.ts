@@ -9,3 +9,6 @@ export type Account = {
   isDefault: boolean;
   createdAt: string;
 };
+
+/** The fields a user can set on an account. */
+export type AccountInput = { name: string; type: AccountType };

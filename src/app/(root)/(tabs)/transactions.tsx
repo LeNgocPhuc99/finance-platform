@@ -31,9 +31,15 @@ const TYPE_OPTIONS: FilterOption<TransactionType | null>[] = [
 
 export default function TransactionsScreen() {
   const [type, setType] = useState<TransactionType | null>(null);
-  const [accountId, setAccountId] = useState<string | null>(null);
+  const [selectedAccountId, setAccountId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim());
+
+  const accounts = useAccountQuery();
+  // A deleted account falls back to "All accounts".
+  const accountId = accounts.data?.some((a) => a.id === selectedAccountId)
+    ? selectedAccountId
+    : null;
 
   // The chips follow `type` / `accountId` at once; the list follows the
   // deferred copies, so re-rendering it never delays the pressed chip.
@@ -41,7 +47,6 @@ export default function TransactionsScreen() {
   const listAccountId = useDeferredValue(accountId);
   const switching = type !== listType || accountId !== listAccountId;
 
-  const accounts = useAccountQuery();
   const exporter = useExportTransactions();
   const toast = useToast();
 

@@ -49,3 +49,18 @@ export async function ensureDefaultAccount(
   });
   if (error && error.code !== UNIQUE_VIOLATION) throw error;
 }
+
+/** Changes the display currency. Stored amounts are not converted. */
+export async function updateCurrency(
+  supabase: SupabaseClient,
+  userId: string,
+  currency: string,
+): Promise<void> {
+  const { data, error } = await supabase
+    .from("users")
+    .update({ currency })
+    .eq("clerk_id", userId)
+    .select("clerk_id");
+  if (error) throw error;
+  if (data.length === 0) throw new Error("User not found");
+}

@@ -24,7 +24,7 @@ import { AI_GRADIENT, AI_GRADIENT_REVERSE, COLORS } from "@/constants/theme";
 import { useAccountQuery } from "@/features/account/use-account-query";
 import { AiActionCard } from "@/features/transaction/components/ai-action-card";
 import { DateField } from "@/features/transaction/components/date-field";
-import { OptionPills } from "@/features/transaction/components/option-pills";
+import { OptionPills } from "@/components/option-pills";
 import { ReceiptScannerModal } from "@/features/transaction/components/receipt-scanner-modal";
 import { VoiceRecorderModal } from "@/features/transaction/components/voice-recorder-modal";
 import {
