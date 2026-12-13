@@ -37,7 +37,33 @@
       ],
       "expo-build-properties",
       "expo-secure-store",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow $(PRODUCT_NAME) to use the microphone for voice logging.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to scan receipts.",
+          "microphonePermission": "Allow $(PRODUCT_NAME) to use the microphone for voice logging.",
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to read the receipt photo you pick.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to scan receipts.",
+          "microphonePermission": "Allow $(PRODUCT_NAME) to use the microphone for voice logging."
+        }
+      ],
+      "expo-image",
+      "expo-status-bar",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

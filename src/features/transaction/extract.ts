@@ -10,7 +10,7 @@ import {
 import type { ExtractedTransaction } from "@/features/transaction/types";
 
 // Longer than the function's own Gemini timeout, to allow for the upload.
-const REQUEST_TIMEOUT_MS = 45_000;
+const REQUEST_TIMEOUT_MS = 90_000;
 
 // The model's output is untrusted: a field that does not fit becomes null.
 const extractedSchema = z.object({
