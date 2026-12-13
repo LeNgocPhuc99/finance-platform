@@ -10,10 +10,13 @@ export function useConfirmDeleteTransaction() {
   const { mutateAsync } = useDeleteTransaction();
 
   return async (transaction: Transaction) => {
+    // Outside `try`: React Compiler cannot handle `||` inside it.
+    const message =
+      transaction.description || "This transaction will be removed.";
     try {
       const deleted = await confirm({
         title: "Delete transaction?",
-        message: transaction.description || "This transaction will be removed.",
+        message,
         confirmLabel: "Delete",
         destructive: true,
         action: () => mutateAsync(transaction.id),

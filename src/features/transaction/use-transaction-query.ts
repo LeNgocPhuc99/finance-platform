@@ -1,5 +1,5 @@
 import { useUser } from "@clerk/expo";
-import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 
 import {
   getTransactions,
@@ -22,8 +22,6 @@ export function useTransactionsQuery(filters: TransactionFilters = {}) {
     getNextPageParam: (lastPage, allPages) =>
       lastPage.length === TRANSACTIONS_PAGE_SIZE ? allPages.length : undefined,
     select: (data) => data.pages.flat(),
-    // Keep the old rows on screen while a new filter or search loads.
-    placeholderData: keepPreviousData,
     enabled: !!user,
   });
 }

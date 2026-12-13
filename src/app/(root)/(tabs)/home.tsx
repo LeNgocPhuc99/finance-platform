@@ -42,18 +42,15 @@ export default function HomeScreen() {
   // background refetches.
   const [budgetModalOpen, setBudgetModalOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const refetchAll = async () => {
+  // No try/finally here: React Compiler skips components that use it.
+  const refetchAll = () => {
     setRefreshing(true);
-    try {
-      await Promise.all([
-        accounts.refetch(),
-        recent.refetch(),
-        month.refetch(),
-        budget.refetch(),
-      ]);
-    } finally {
-      setRefreshing(false);
-    }
+    Promise.all([
+      accounts.refetch(),
+      recent.refetch(),
+      month.refetch(),
+      budget.refetch(),
+    ]).finally(() => setRefreshing(false));
   };
 
   const hasError =
