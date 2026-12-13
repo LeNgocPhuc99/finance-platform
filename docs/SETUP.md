@@ -87,7 +87,7 @@ Cả hai bước chạy lại được.
 
 ### 4.3. Edge Function `extract-transaction`
 
-Function đọc ảnh hóa đơn hoặc ghi âm bằng Gemini. Gemini key chỉ nằm trên Supabase.
+Function đọc ảnh hóa đơn hoặc ghi âm bằng Gemini. Gemini key chỉ nằm trên Supabase. Luồng xử lý chi tiết: [AI_EXTRACTION.md](AI_EXTRACTION.md).
 
 `<ref>` là mã project, lấy từ địa chỉ Dashboard: `supabase.com/dashboard/project/<ref>`.
 
