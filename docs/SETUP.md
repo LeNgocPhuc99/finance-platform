@@ -89,7 +89,7 @@ Cả hai bước chạy lại được.
 
 Function đọc ảnh hóa đơn hoặc ghi âm bằng Gemini. Gemini key chỉ nằm trên Supabase. Luồng xử lý chi tiết: [AI_EXTRACTION.md](AI_EXTRACTION.md).
 
-Function thứ hai, `ask-assistant`, trả lời câu hỏi ở tab Assistant. Nó dùng chung secret `GEMINI_API_KEY`.
+Function thứ hai, `ask-assistant`, trả lời câu hỏi ở tab Assistant. Nó dùng chung secret `GEMINI_API_KEY`. Luồng xử lý chi tiết: [AI_ASSISTANT.md](AI_ASSISTANT.md).
 
 `<ref>` là mã project, lấy từ địa chỉ Dashboard: `supabase.com/dashboard/project/<ref>`.
 
