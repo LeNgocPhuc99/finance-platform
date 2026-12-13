@@ -13,7 +13,7 @@ export const TRANSACTIONS_PAGE_SIZE = 50;
 const TRANSACTION_COLUMNS =
   "id, userId:user_id, accountId:account_id, type, amount, category, description, date, status, inputMethod:input_method, voiceTranscript:voice_transcript, isFlagged:is_flagged, flagReason:flag_reason, createdAt:created_at, updatedAt:updated_at";
 
-/** One page of transactions, newest first. `page` starts at 0. */
+/** One page of transactions, last added first. `page` starts at 0. */
 export async function getTransactions(
   supabase: SupabaseClient,
   userId: string,
@@ -33,8 +33,9 @@ export async function getTransactions(
 
   const from = page * TRANSACTIONS_PAGE_SIZE;
   const { data, error } = await query
-    .order("date", { ascending: false })
-    // Tie-breaker so rows with the same date never move between pages.
+    // By creation, so a backdated receipt still shows up at the top.
+    .order("created_at", { ascending: false })
+    // Tie-breaker so rows created together never move between pages.
     .order("id", { ascending: false })
     .range(from, from + TRANSACTIONS_PAGE_SIZE - 1);
 
