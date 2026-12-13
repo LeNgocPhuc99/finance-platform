@@ -2,3 +2,7 @@
 # check does not reliably accept third-party (Clerk) tokens.
 [functions.extract-transaction]
 verify_jwt = false
+
+# Same as above: the function checks the caller itself.
+[functions.ask-assistant]
+verify_jwt = false

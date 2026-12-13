@@ -89,12 +89,15 @@ Cả hai bước chạy lại được.
 
 Function đọc ảnh hóa đơn hoặc ghi âm bằng Gemini. Gemini key chỉ nằm trên Supabase. Luồng xử lý chi tiết: [AI_EXTRACTION.md](AI_EXTRACTION.md).
 
+Function thứ hai, `ask-assistant`, trả lời câu hỏi ở tab Assistant. Nó dùng chung secret `GEMINI_API_KEY`.
+
 `<ref>` là mã project, lấy từ địa chỉ Dashboard: `supabase.com/dashboard/project/<ref>`.
 
 ```bash
 npx supabase login
 npx supabase secrets set --env-file supabase/functions/.env --project-ref <ref>
 npx supabase functions deploy extract-transaction --project-ref <ref> --use-api
+npx supabase functions deploy ask-assistant --project-ref <ref> --use-api
 ```
 
 - Chỉ truyền `supabase/functions/.env` cho `--env-file`. File `.env` ở gốc repo chứa các biến không được đưa lên function.
